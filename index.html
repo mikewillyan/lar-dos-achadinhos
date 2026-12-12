@@ -49,6 +49,8 @@
       </div>
     </header>
 
+    <div id="connectedBanner" class="status-msg hidden" style="margin-bottom:18px; border-color:#22c55e; background:#052e16; color:#bbf7d0;"></div>
+
     <div class="grid">
       <section class="card">
         <h2>Publicar Vídeo no TikTok (Content Posting API)</h2>
@@ -129,6 +131,15 @@
     const commercialToggle = document.getElementById("commercialToggle");
     const commercialOptions = document.getElementById("commercialOptions");
     const publishStatus = document.getElementById("publishStatus");
+    const connectedBanner = document.getElementById("connectedBanner");
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("connected") === "1") {
+      const name = urlParams.get("name") || "Thayze";
+      const openId = urlParams.get("open_id") || "";
+      connectedBanner.classList.remove("hidden");
+      connectedBanner.innerHTML = `✅ <strong>TikTok conectado com sucesso!</strong> Perfil: <strong>${name}</strong> · Open ID: <code>${openId}</code>`;
+    }
 
     function updatePublishButton() {
       publishBtn.disabled = !(privacySelect.value && consentCheck.checked);
