@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lar dos Achadinhos — TikTok Creator Studio</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #fe2c55; --accent-2: #25f4ee; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5; }
+    .container { max-width: 920px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 1.4rem; }
+    .brand span { color: var(--muted); font-size: 0.9rem; }
+    .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-top: 12px; margin-bottom: 4px; }
+    input[type="text"], textarea, select { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.95rem; }
+    .check-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; font-size: 0.9rem; }
+    .check-row input { margin-top: 3px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .stat-val { font-size: 1.25rem; font-weight: 700; color: var(--accent-2); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+    .creator-pill { display: inline-flex; align-items: center; gap: 8px; background: #0f172a; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.88rem; }
+    .hidden { display: none; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    footer a { color: var(--muted); }
+    .status-msg { margin-top: 12px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div>
+          <h1>Lar dos Achadinhos</h1>
+          <span>Gestão de Vídeos &amp; Métricas no TikTok</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <div class="creator-pill" id="creatorBadge">Criador: <strong>@thaypelomuundo (Thayze)</strong></div>
+        <button class="btn" id="connectBtn" type="button">Conectar com TikTok</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Publicar Vídeo no TikTok (Content Posting API)</h2>
+
+        <label for="videoFile">Arquivo de Vídeo (.mp4)</label>
+        <input id="videoFile" type="file" accept="video/mp4,video/quicktime" />
+
+        <label for="videoTitle">Legenda / Descrição</label>
+        <textarea id="videoTitle" rows="3" placeholder="Link oficial na bio! 🔗 #achadinhosshopee"></textarea>
+
+        <label for="privacySelect">Quem pode assistir a este vídeo? *</label>
+        <select id="privacySelect">
+          <option value="" selected disabled>-- Selecione o nível de privacidade --</option>
+          <option value="PUBLIC_TO_EVERYONE">Todos (PUBLIC_TO_EVERYONE)</option>
+          <option value="MUTUAL_FOLLOW_FRIENDS">Amigos que seguem você de volta (MUTUAL_FOLLOW_FRIENDS)</option>
+          <option value="FOLLOWER_OF_CREATOR">Seguidores (FOLLOWER_OF_CREATOR)</option>
+          <option value="SELF_ONLY">Somente eu (SELF_ONLY)</option>
+        </select>
+
+        <label>Permitir interações</label>
+        <div class="check-row"><input type="checkbox" id="allowComment" checked /> <span>Permitir Comentários</span></div>
+        <div class="check-row"><input type="checkbox" id="allowDuet" checked /> <span>Permitir Dueto</span></div>
+        <div class="check-row"><input type="checkbox" id="allowStitch" checked /> <span>Permitir Costurar (Stitch)</span></div>
+
+        <label>Divulgação de Conteúdo Comercial</label>
+        <div class="check-row">
+          <input type="checkbox" id="commercialToggle" />
+          <span>Este conteúdo promove você, um terceiro ou uma marca (desligado por padrão)</span>
+        </div>
+        <div id="commercialOptions" class="hidden" style="padding-left:22px;">
+          <div class="check-row"><input type="checkbox" id="brandOrganic" /> <span>Sua própria marca (Conteúdo Promocional)</span></div>
+          <div class="check-row"><input type="checkbox" id="brandContent" /> <span>Conteúdo de marca (parceria paga)</span></div>
+        </div>
+
+        <div class="check-row" style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+          <input type="checkbox" id="consentCheck" />
+          <span>Ao publicar, você concorda com a Confirmação de Uso de Música e Termos de Serviço do TikTok e autoriza o envio deste vídeo para a conta conectada.</span>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn" id="publishBtn" type="button" disabled>Enviar para Publicação</button>
+        </div>
+        <div class="status-msg hidden" id="publishStatus"></div>
+      </section>
+
+      <section class="card">
+        <h2>Métricas da Conta (Display API v2)</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">
+          Resumo sincronizado via <code>user.info.stats</code> e <code>video.list</code>.
+        </p>
+        <div class="stats">
+          <div class="stat-box"><div class="stat-val">38</div><div class="stat-lbl">Seguidores</div></div>
+          <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Curtidas</div></div>
+          <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Vídeos</div></div>
+        </div>
+
+        <label for="clientKeyInput">Client Key (Sandbox / Production)</label>
+        <input id="clientKeyInput" type="text" value="awsjclbwnr8uuy32" />
+
+        <label for="redirectUriInput">Redirect URI</label>
+        <input id="redirectUriInput" type="text" value="https://sqblxwxhidswpezolqwu.supabase.co/functions/v1/tiktok-oauth-callback" />
+      </section>
+    </div>
+
+    <footer>
+      <span>© 2026 Lar dos Achadinhos</span>
+      <div style="display:flex; gap:16px;">
+        <a href="./termos.html">Termos de Serviço</a>
+        <a href="./privacidade.html">Política de Privacidade</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const privacySelect = document.getElementById("privacySelect");
+    const consentCheck = document.getElementById("consentCheck");
+    const publishBtn = document.getElementById("publishBtn");
+    const commercialToggle = document.getElementById("commercialToggle");
+    const commercialOptions = document.getElementById("commercialOptions");
+    const publishStatus = document.getElementById("publishStatus");
+
+    function updatePublishButton() {
+      publishBtn.disabled = !(privacySelect.value && consentCheck.checked);
+    }
+
+    privacySelect.addEventListener("change", updatePublishButton);
+    consentCheck.addEventListener("change", updatePublishButton);
+    commercialToggle.addEventListener("change", () => {
+      commercialOptions.classList.toggle("hidden", !commercialToggle.checked);
+    });
+
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      const clientKey = document.getElementById("clientKeyInput").value.trim();
+      const redirectUri = document.getElementById("redirectUriInput").value.trim();
+      const state = Math.random().toString(36).slice(2);
+      const params = new URLSearchParams({
+        client_key: clientKey,
+        scope: "user.info.basic,user.info.stats,video.list,video.upload,video.publish",
+        response_type: "code",
+        redirect_uri: redirectUri,
+        state,
+      });
+      window.location.href = `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
+    });
+
+    publishBtn.addEventListener("click", () => {
+      publishStatus.classList.remove("hidden");
+      publishStatus.textContent = `Pronto para envio com privacidade "${privacySelect.value}". Execute: python scripts/publish/publicar_tiktok.py --slug <slug> --mode direct --privacy ${privacySelect.value}`;
+    });
+  </script>
+</body>
+</html>
