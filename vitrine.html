@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>O Lar dos Achadinhos — Links Oficiais Shopee</title>
+  <style>
+    :root { --bg: #fff8f5; --card: #ffffff; --border: #f1e4dc; --text: #1f2937; --muted: #6b7280; --accent: #ee4d2d; --accent-dark: #d73211; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px 16px 48px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .hero { text-align: center; padding: 12px 0 20px; }
+    .avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); box-shadow: 0 6px 18px rgba(238,77,45,0.18); }
+    h1 { margin: 10px 0 4px; font-size: 1.4rem; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .search-box { margin: 18px 0; position: sticky; top: 10px; z-index: 10; }
+    .search-box input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 1rem; box-shadow: 0 4px 14px rgba(0,0,0,0.05); outline: none; }
+    .search-box input:focus { border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+    .thumb { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #f3f4f6; }
+    .body { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .title { font-weight: 700; font-size: 1rem; line-height: 1.35; margin: 0; }
+    .prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .price-now { color: var(--accent); font-weight: 800; font-size: 1.2rem; }
+    .price-old { color: var(--muted); text-decoration: line-through; font-size: 0.86rem; }
+    .badge { background: #fff0ec; color: var(--accent); font-weight: 700; font-size: 0.78rem; padding: 2px 7px; border-radius: 6px; }
+    .btn { margin-top: auto; display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 12px; border-radius: 10px; transition: background 0.15s; }
+    .btn:hover { background: var(--accent-dark); }
+    .empty { text-align: center; color: var(--muted); padding: 32px 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img class="avatar" src="./avatar.png" onerror="this.style.display='none'" alt="O Lar dos Achadinhos" />
+      <h1>O Lar dos Achadinhos</h1>
+      <p class="subtitle">Links oficiais dos achadinhos da Shopee mostrados nos vídeos 🔗✨</p>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="🔍 Buscar achadinho (ex.: chaleira, cozinha...)" />
+    </div>
+
+    <div id="catalogGrid" class="grid">
+      <div class="empty">Carregando achadinhos...</div>
+    </div>
+  </div>
+
+  <script>
+    const CATALOG_URL = "https://sqblxwxhidswpezolqwu.supabase.co/functions/v1/tiktok-web-publish?catalog=1";
+    const grid = document.getElementById("catalogGrid");
+    const searchInput = document.getElementById("searchInput");
+    let allProducts = [];
+
+    function formatBRL(val) {
+      if (val === null || val === undefined) return "";
+      return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function render(items) {
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty">Nenhum achadinho encontrado para essa busca.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map((p) => {
+        const img = (p.imagens_urls && p.imagens_urls[0]) || "";
+        const link = p.tiktok_link || p.instagram_link || "#";
+        const disc = p.porcentagem_desconto ? `<span class="badge">-${p.porcentagem_desconto}%</span>` : "";
+        const oldPrice = p.preco_sem_desconto ? `<span class="price-old">${formatBRL(p.preco_sem_desconto)}</span>` : "";
+        const nowPrice = p.preco_com_desconto ? `<span class="price-now">${formatBRL(p.preco_com_desconto)}</span>` : "";
+        return `
+          <article class="card">
+            ${img ? `<img class="thumb" src="${img}" alt="${p.product_name}" loading="lazy" />` : ""}
+            <div class="body">
+              <h2 class="title">${p.product_name}</h2>
+              <div class="prices">${nowPrice}${oldPrice}${disc}</div>
+              <a class="btn" href="${link}" target="_blank" rel="noopener">Ver na Shopee 🔗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) return render(allProducts);
+      render(allProducts.filter((p) =>
+        (p.product_name || "").toLowerCase().includes(q) ||
+        (p.slug || "").toLowerCase().includes(q)
+      ));
+    }
+
+    searchInput.addEventListener("input", applyFilter);
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch(CATALOG_URL);
+        const data = await res.json();
+        allProducts = data.products || [];
+        const qParam = new URLSearchParams(window.location.search).get("q");
+        if (qParam) searchInput.value = qParam;
+        applyFilter();
+      } catch {
+        grid.innerHTML = `<div class="empty">Não foi possível carregar os produtos agora.</div>`;
+      }
+    }
+    loadCatalog();
+  </script>
+</body>
+</html>
