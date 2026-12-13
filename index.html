@@ -42,7 +42,7 @@
         <span>Gestão de Vídeos &amp; Métricas no TikTok</span>
       </div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <div class="creator-pill" id="creatorBadge">Criador: <strong id="creatorName">@thaypelomuundo (Thayze)</strong></div>
+        <div class="creator-pill" id="creatorBadge">Status: <strong id="creatorName">Não conectado</strong></div>
         <button class="btn" id="connectBtn" type="button">Conectar com TikTok</button>
       </div>
     </header>
@@ -134,12 +134,7 @@
     const connectedBanner = document.getElementById("connectedBanner");
 
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("connected") === "1") {
-      const name = urlParams.get("name") || "Thayze";
-      const openId = urlParams.get("open_id") || "";
-      connectedBanner.classList.remove("hidden");
-      connectedBanner.innerHTML = `✅ <strong>TikTok conectado com sucesso!</strong> Perfil: <strong>${name}</strong> · Open ID: <code>${openId}</code>`;
-    }
+    const isConnected = urlParams.get("connected") === "1";
 
     async function loadMetrics() {
       try {
@@ -150,16 +145,24 @@
         document.getElementById("statLikes").textContent = data.likes_count ?? 0;
         document.getElementById("statVideos").textContent = data.video_count ?? 0;
         if (data.display_name) {
-          document.getElementById("creatorName").textContent = `@thaypelomuundo (${data.display_name})`;
+          document.getElementById("creatorBadge").innerHTML = `Criador: <strong id="creatorName">@thaypelomuundo (${data.display_name})</strong>`;
         }
       } catch {
         // Mantém fallback silencioso
       }
     }
-    loadMetrics();
+
+    if (isConnected) {
+      const name = urlParams.get("name") || "Thayze";
+      const openId = urlParams.get("open_id") || "";
+      connectedBanner.classList.remove("hidden");
+      connectedBanner.innerHTML = `✅ <strong>TikTok conectado com sucesso!</strong> Perfil: <strong>${name}</strong> · Open ID: <code>${openId}</code>`;
+      document.getElementById("creatorBadge").innerHTML = `Criador: <strong id="creatorName">@thaypelomuundo (${name})</strong>`;
+      loadMetrics();
+    }
 
     function updatePublishButton() {
-      publishBtn.disabled = !(videoFile.files.length > 0 && privacySelect.value && consentCheck.checked);
+      publishBtn.disabled = !(isConnected && videoFile.files.length > 0 && privacySelect.value && consentCheck.checked);
     }
 
     videoFile.addEventListener("change", updatePublishButton);
