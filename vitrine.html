@@ -66,15 +66,11 @@
       grid.innerHTML = items.map((p) => {
         const img = (p.imagens_urls && p.imagens_urls[0]) || "";
         const link = p.tiktok_link || p.instagram_link || "#";
-        const disc = p.porcentagem_desconto ? `<span class="badge">-${p.porcentagem_desconto}%</span>` : "";
-        const oldPrice = p.preco_sem_desconto ? `<span class="price-old">${formatBRL(p.preco_sem_desconto)}</span>` : "";
-        const nowPrice = p.preco_com_desconto ? `<span class="price-now">${formatBRL(p.preco_com_desconto)}</span>` : "";
         return `
           <article class="card">
             ${img ? `<img class="thumb" src="${img}" alt="${p.product_name}" loading="lazy" />` : ""}
             <div class="body">
               <h2 class="title">${p.product_name}</h2>
-              <div class="prices">${nowPrice}${oldPrice}${disc}</div>
               <a class="btn" href="${link}" target="_blank" rel="noopener">Ver na Shopee 🔗</a>
             </div>
           </article>
