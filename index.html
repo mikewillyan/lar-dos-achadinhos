@@ -10,12 +10,10 @@
     body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; line-height: 1.5; }
     .container { max-width: 920px; margin: 0 auto; }
     header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
     .brand h1 { margin: 0; font-size: 1.4rem; }
     .brand span { color: var(--muted); font-size: 0.9rem; }
     .btn { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; cursor: pointer; font-size: 0.95rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-secondary { background: #334155; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
     .card h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
@@ -31,31 +29,31 @@
     .hidden { display: none; }
     footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     footer a { color: var(--muted); }
-    .status-msg { margin-top: 12px; padding: 10px; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); font-size: 0.88rem; }
+    .status-msg { margin-top: 12px; padding: 12px; border-radius: 8px; background: #0f172a; border: 1px solid var(--border); font-size: 0.9rem; }
+    .status-ok { border-color: #22c55e; background: #052e16; color: #bbf7d0; }
+    .status-err { border-color: #ef4444; background: #450a0a; color: #fecaca; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div class="brand">
-        <div>
-          <h1>Lar dos Achadinhos</h1>
-          <span>Gestão de Vídeos &amp; Métricas no TikTok</span>
-        </div>
+        <h1>Lar dos Achadinhos</h1>
+        <span>Gestão de Vídeos &amp; Métricas no TikTok</span>
       </div>
       <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <div class="creator-pill" id="creatorBadge">Criador: <strong>@thaypelomuundo (Thayze)</strong></div>
+        <div class="creator-pill" id="creatorBadge">Criador: <strong id="creatorName">@thaypelomuundo (Thayze)</strong></div>
         <button class="btn" id="connectBtn" type="button">Conectar com TikTok</button>
       </div>
     </header>
 
-    <div id="connectedBanner" class="status-msg hidden" style="margin-bottom:18px; border-color:#22c55e; background:#052e16; color:#bbf7d0;"></div>
+    <div id="connectedBanner" class="status-msg status-ok hidden" style="margin-bottom:18px;"></div>
 
     <div class="grid">
       <section class="card">
         <h2>Publicar Vídeo no TikTok (Content Posting API)</h2>
 
-        <label for="videoFile">Arquivo de Vídeo (.mp4)</label>
+        <label for="videoFile">Arquivo de Vídeo (.mp4) *</label>
         <input id="videoFile" type="file" accept="video/mp4,video/quicktime" />
 
         <label for="videoTitle">Legenda / Descrição</label>
@@ -99,19 +97,16 @@
       <section class="card">
         <h2>Métricas da Conta (Display API v2)</h2>
         <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">
-          Resumo sincronizado via <code>user.info.stats</code> e <code>video.list</code>.
+          Estatísticas sincronizadas em tempo real da conta conectada via <code>user.info.stats</code> e <code>video.list</code>.
         </p>
         <div class="stats">
-          <div class="stat-box"><div class="stat-val">38</div><div class="stat-lbl">Seguidores</div></div>
-          <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Curtidas</div></div>
-          <div class="stat-box"><div class="stat-val">0</div><div class="stat-lbl">Vídeos</div></div>
+          <div class="stat-box"><div class="stat-val" id="statFollowers">--</div><div class="stat-lbl">Seguidores</div></div>
+          <div class="stat-box"><div class="stat-val" id="statLikes">--</div><div class="stat-lbl">Curtidas</div></div>
+          <div class="stat-box"><div class="stat-val" id="statVideos">--</div><div class="stat-lbl">Vídeos</div></div>
         </div>
-
-        <label for="clientKeyInput">Client Key (Sandbox / Production)</label>
-        <input id="clientKeyInput" type="text" value="sbaw11elrk6f9fbhxs" />
-
-        <label for="redirectUriInput">Redirect URI</label>
-        <input id="redirectUriInput" type="text" value="https://sqblxwxhidswpezolqwu.supabase.co/functions/v1/tiktok-oauth-callback" />
+        <p style="color:var(--muted); font-size:0.84rem; margin-top:16px;">
+          Após autenticar com o TikTok Login Kit, você pode enviar seus vídeos diretamente pelo painel respeitando as configurações de privacidade e divulgação comercial.
+        </p>
       </section>
     </div>
 
@@ -125,6 +120,11 @@
   </div>
 
   <script>
+    const CLIENT_KEY = "sbaw11elrk6f9fbhxs";
+    const REDIRECT_URI = "https://sqblxwxhidswpezolqwu.supabase.co/functions/v1/tiktok-oauth-callback";
+    const API_URL = "https://sqblxwxhidswpezolqwu.supabase.co/functions/v1/tiktok-web-publish";
+
+    const videoFile = document.getElementById("videoFile");
     const privacySelect = document.getElementById("privacySelect");
     const consentCheck = document.getElementById("consentCheck");
     const publishBtn = document.getElementById("publishBtn");
@@ -141,10 +141,28 @@
       connectedBanner.innerHTML = `✅ <strong>TikTok conectado com sucesso!</strong> Perfil: <strong>${name}</strong> · Open ID: <code>${openId}</code>`;
     }
 
+    async function loadMetrics() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("statFollowers").textContent = data.follower_count ?? 0;
+        document.getElementById("statLikes").textContent = data.likes_count ?? 0;
+        document.getElementById("statVideos").textContent = data.video_count ?? 0;
+        if (data.display_name) {
+          document.getElementById("creatorName").textContent = `@thaypelomuundo (${data.display_name})`;
+        }
+      } catch {
+        // Mantém fallback silencioso
+      }
+    }
+    loadMetrics();
+
     function updatePublishButton() {
-      publishBtn.disabled = !(privacySelect.value && consentCheck.checked);
+      publishBtn.disabled = !(videoFile.files.length > 0 && privacySelect.value && consentCheck.checked);
     }
 
+    videoFile.addEventListener("change", updatePublishButton);
     privacySelect.addEventListener("change", updatePublishButton);
     consentCheck.addEventListener("change", updatePublishButton);
     commercialToggle.addEventListener("change", () => {
@@ -152,22 +170,53 @@
     });
 
     document.getElementById("connectBtn").addEventListener("click", () => {
-      const clientKey = document.getElementById("clientKeyInput").value.trim();
-      const redirectUri = document.getElementById("redirectUriInput").value.trim();
       const state = Math.random().toString(36).slice(2);
       const params = new URLSearchParams({
-        client_key: clientKey,
+        client_key: CLIENT_KEY,
         scope: "user.info.basic,user.info.stats,video.list,video.upload,video.publish",
         response_type: "code",
-        redirect_uri: redirectUri,
+        redirect_uri: REDIRECT_URI,
         state,
       });
       window.location.href = `https://www.tiktok.com/v2/auth/authorize/?${params.toString()}`;
     });
 
-    publishBtn.addEventListener("click", () => {
+    publishBtn.addEventListener("click", async () => {
+      if (videoFile.files.length === 0) return;
+
+      publishBtn.disabled = true;
+      publishBtn.textContent = "Enviando para o TikTok...";
+      publishStatus.className = "status-msg";
       publishStatus.classList.remove("hidden");
-      publishStatus.textContent = `Pronto para envio com privacidade "${privacySelect.value}". Execute: python scripts/publish/publicar_tiktok.py --slug <slug> --mode direct --privacy ${privacySelect.value}`;
+      publishStatus.textContent = "⏳ Fazendo upload e processando vídeo na API do TikTok...";
+
+      try {
+        const form = new FormData();
+        form.append("video", videoFile.files[0]);
+        form.append("title", document.getElementById("videoTitle").value.trim());
+        form.append("privacy_level", privacySelect.value);
+        form.append("disable_comment", String(!document.getElementById("allowComment").checked));
+        form.append("disable_duet", String(!document.getElementById("allowDuet").checked));
+        form.append("disable_stitch", String(!document.getElementById("allowStitch").checked));
+        form.append("brand_organic_toggle", String(commercialToggle.checked && document.getElementById("brandOrganic").checked));
+        form.append("brand_content_toggle", String(commercialToggle.checked && document.getElementById("brandContent").checked));
+
+        const resp = await fetch(API_URL, { method: "POST", body: form });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          publishStatus.className = "status-msg status-err";
+          publishStatus.textContent = `❌ Erro ao enviar: ${data.error || "Falha desconhecida"}`;
+        } else {
+          publishStatus.className = "status-msg status-ok";
+          publishStatus.innerHTML = `✅ <strong>Vídeo enviado com sucesso para o TikTok!</strong><br/>Status: <code>${data.status}</code> · Publish ID: <code>${data.publish_id}</code>`;
+        }
+      } catch (err) {
+        publishStatus.className = "status-msg status-err";
+        publishStatus.textContent = `❌ Erro de conexão ao enviar o vídeo: ${err}`;
+      } finally {
+        publishBtn.textContent = "Enviar para Publicação";
+        updatePublishButton();
+      }
     });
   </script>
 </body>
